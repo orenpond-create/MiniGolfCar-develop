@@ -18,6 +18,8 @@ public class CarMovement : MonoBehaviour
     public Vector3 centerOfMass;
     [Header("Speed / Steering Values")]
     [SerializeField] CarMovementSpeed movementSpeed;          // the normal profile
+    [Tooltip("Anti-flip: keep the car within Max Tilt Angle of upright. Off = the car can roll over freely.")]
+    [SerializeField] bool limitTilt = true;
     [SerializeField] float maxTiltAngle = 50f;             // anti-flip: max tilt from upright (deg); was hardcoded 50 in KeepSafeAngles
     [Header("Ground Check")]
     [SerializeField] LayerMask groundMask;                   // replaces LevelManager.layerMaskEnemy_Solids_NotPlayer
@@ -330,6 +332,9 @@ public class CarMovement : MonoBehaviour
     // transform.rotation and teleported the collider into obstacles (the "jump" bug).
     Quaternion ClampSafeAngles(Quaternion rotation)
     {
+        if (!limitTilt)
+            return rotation;
+
         Vector3 up = rotation * Vector3.up;
         float tilt = Vector3.Angle(Vector3.up, up);
         if (tilt <= maxTiltAngle)

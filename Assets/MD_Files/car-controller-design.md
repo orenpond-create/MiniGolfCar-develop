@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 5ab888ac-81a1-48db-8bb5-d2a32b148546
-  modified: 2026-11-04T19:45:09.325Z
+  modified: 2026-11-22T18:28:53.833Z
 ---
 
 The active car controller is `Assets/Scripts/CarMovement.cs` + `CarMovementSpeed.cs` (adapted from the user's old "Hummer" project; joystick input replaced). State as of 2026-11-04.
@@ -16,7 +16,7 @@ The active car controller is `Assets/Scripts/CarMovement.cs` + `CarMovementSpeed
 - `movementSpeed` = normal profile. `SetSpeedOverride(profile, duration)` / `ClearSpeedOverride()` swap in another profile for turbo pads, mud, ice etc. (duration <= 0 = until cleared). No trigger objects built yet.
 - `recoverySpeed` = profile blended in after getting unstuck (`recoveryBlend` 0→1 over `recoveryTime`).
 
-**Systems in FixedUpdate:** `TickRecovery` → `CheckOnGround` (9 down-rays, length `checkGroundSensitivity`, layer `groundMask`) → `TickAirborne` (`isAirborne` only after `airborneGraceTime`) → if !isAirborne: `UpdateStuckState`, `MoveRigidBodyFwd`, `ApplyDrift` → extra 10 m/s² gravity when raw `!onGround` → `ApplyRotation` (steer via MoveRotation, scaled by `airSteerMultiplier` in air; `ClampSafeAngles` limits tilt to `maxTiltAngle`).
+**Systems in FixedUpdate:** `TickRecovery` → `CheckOnGround` (9 down-rays, length `checkGroundSensitivity`, layer `groundMask`) → `TickAirborne` (`isAirborne` only after `airborneGraceTime`) → if !isAirborne: `UpdateStuckState`, `MoveRigidBodyFwd`, `ApplyDrift` → extra 10 m/s² gravity when raw `!onGround` → `ApplyRotation` (steer via MoveRotation, scaled by `airSteerMultiplier` in air; `ClampSafeAngles` limits tilt to `maxTiltAngle`; the `limitTilt` bool, default on and added 2026-11-22 at the user's request, turns the anti-flip clamp off. When it's off there's no way to recover from rolling over, since the ground rays point up and steering spins around the car's own up axis).
 - Stuck: forward speed < `stuckSpeedThreshold` for `stuckDetectTime` → no thrust until the player steers `unstuckHeadingDelta` degrees. Latches forever with no input (and teleporting doesn't clear it).
 - Drift: sideways velocity decays by exp(-dt/driftTime); grounded only.
 - Air: `allowAirAcceleration` (off by default); speed cap uses horizontal speed only.
