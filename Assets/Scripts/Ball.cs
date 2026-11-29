@@ -15,6 +15,14 @@ public class Ball : Player
     [SerializeField] float minDragToShoot = 0.02f;
     [Tooltip("Hit the ball along the slope it is resting on, instead of always horizontally.")]
     [SerializeField] bool alignShotToSlope = true;
+    [Header("Shooting While Moving")]
+    [Tooltip("On = the ball can be aimed and hit while it is still rolling. Off = only once it has stopped.")]
+    [SerializeField] bool allowShotWhileMoving = true;
+    [Tooltip("Below this speed (m/s) the ball counts as stopped (used when shooting while moving is off).")]
+    [SerializeField] float stoppedSpeedThreshold = 0.05f;
+    [Tooltip("The ball must stay below the stopped speed this long (s), so it can't be hit at the top of a bounce or when it pauses on a ramp before rolling back.")]
+    [SerializeField] float stoppedTime = 0.2f;
+    float stillTimer;
     Camera myMainCamera;
     #endregion
 
@@ -41,9 +49,14 @@ public class Ball : Player
 
     void Update()
     {
+        if (myRigidBody.velocity.magnitude < stoppedSpeedThreshold)
+            stillTimer += Time.deltaTime;
+        else
+            stillTimer = 0f;
+
         if (Input.GetMouseButtonDown(0))
         {
-            if (!selected)
+            if (!selected && CanShoot())
             {
                 Player tempPlayer = getPlayer();
                 if(tempPlayer != null)
@@ -65,6 +78,12 @@ public class Ball : Player
                 selected = false;
             }
         }
+    }
+
+    // While shooting-while-moving is off, the arrow can't even be started until the ball has stopped
+    bool CanShoot()
+    {
+        return allowShotWhileMoving || stillTimer >= stoppedTime;
     }
 
     Player getPlayer()
