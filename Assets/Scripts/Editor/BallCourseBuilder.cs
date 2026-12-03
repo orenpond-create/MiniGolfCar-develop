@@ -197,7 +197,7 @@ public static class BallCourseBuilder
         return samples;
     }
 
-    static Vector3 RightOf(Vector3 dir) => new Vector3(dir.z, 0f, -dir.x);
+    internal static Vector3 RightOf(Vector3 dir) => new Vector3(dir.z, 0f, -dir.x);
 
     // ---------------------------------------------------------------- meshes
     static Mesh BuildFloorMesh(List<PathSample> path, int endIndex)
@@ -257,7 +257,7 @@ public static class BallCourseBuilder
     // Flat rectangle (local X = width, local Z = length) with a round hole, at local y = 0.
     // Rays from the hole centre at sorted angles (including the four corners) pair a point on the
     // hole edge with a point on the rectangle edge, so the ring of quads covers the plate exactly.
-    static Mesh BuildPlateWithHole(float width, float length, Vector2 hole, float radius, int segments)
+    internal static Mesh BuildPlateWithHole(float width, float length, Vector2 hole, float radius, int segments)
     {
         float xMin = -width * 0.5f, xMax = width * 0.5f, zMin = -length * 0.5f, zMax = length * 0.5f;
         var angles = new List<float>();
@@ -301,7 +301,7 @@ public static class BallCourseBuilder
     }
 
     // Open cylinder (walls facing inward) plus a floor slightly above the ground to avoid z-fighting.
-    static Mesh BuildCupMesh(float radius, float depth, int segments)
+    internal static Mesh BuildCupMesh(float radius, float depth, int segments)
     {
         var v = new List<Vector3>();
         var t = new List<int>();
@@ -444,7 +444,7 @@ public static class BallCourseBuilder
 
     // ---------------------------------------------------------------- helpers
     // Adds a band of quads between two rows of points; quad i faces facing[i].
-    static void AddStrip(List<Vector3> v, List<int> t, List<Vector3> rowA, List<Vector3> rowB, List<Vector3> facing)
+    internal static void AddStrip(List<Vector3> v, List<int> t, List<Vector3> rowA, List<Vector3> rowB, List<Vector3> facing)
     {
         int start = v.Count;
         for (int i = 0; i < rowA.Count; i++)
@@ -461,7 +461,7 @@ public static class BallCourseBuilder
 
     // a-b-c-d go around the quad. The winding is chosen so the face points toward 'facing'
     // (Unity's front face is where Cross(b - a, c - a) points).
-    static void AddQuad(List<Vector3> v, List<int> t, int a, int b, int c, int d, Vector3 facing)
+    internal static void AddQuad(List<Vector3> v, List<int> t, int a, int b, int c, int d, Vector3 facing)
     {
         if (Vector3.Dot(Vector3.Cross(v[b] - v[a], v[c] - v[a]), facing) >= 0f)
         {
@@ -475,13 +475,13 @@ public static class BallCourseBuilder
         }
     }
 
-    static void AddTri(List<Vector3> v, List<int> t, int a, int b, int c, Vector3 facing)
+    internal static void AddTri(List<Vector3> v, List<int> t, int a, int b, int c, Vector3 facing)
     {
         if (Vector3.Dot(Vector3.Cross(v[b] - v[a], v[c] - v[a]), facing) >= 0f) { t.Add(a); t.Add(b); t.Add(c); }
         else { t.Add(a); t.Add(c); t.Add(b); }
     }
 
-    static Mesh MakeMesh(string name, List<Vector3> v, List<int> t)
+    internal static Mesh MakeMesh(string name, List<Vector3> v, List<int> t)
     {
         Mesh mesh = new Mesh { name = name };
         if (v.Count > 65000)
@@ -502,7 +502,7 @@ public static class BallCourseBuilder
         return mesh;
     }
 
-    static Material GetMaterial(string name, Color color)
+    internal static Material GetMaterial(string name, Color color)
     {
         string path = AssetFolder + "/Materials/" + name + ".mat";
         Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -518,7 +518,7 @@ public static class BallCourseBuilder
         return mat;
     }
 
-    static PhysicMaterial GetPhysicMaterial(string name, float friction, float bounce)
+    internal static PhysicMaterial GetPhysicMaterial(string name, float friction, float bounce)
     {
         string path = AssetFolder + "/Physics/" + name + ".physicMaterial";
         PhysicMaterial mat = AssetDatabase.LoadAssetAtPath<PhysicMaterial>(path);
@@ -536,7 +536,7 @@ public static class BallCourseBuilder
         return mat;
     }
 
-    static void EnsureFolder(string parent, string name)
+    internal static void EnsureFolder(string parent, string name)
     {
         if (!AssetDatabase.IsValidFolder(parent + "/" + name))
             AssetDatabase.CreateFolder(parent, name);

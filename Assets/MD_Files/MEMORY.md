@@ -1,6 +1,6 @@
 # Memory Index
 
-- [REMIND: car prefab, car flip](resume-car-prefab-and-flip.md) — at session start, even if the user talks about something else: apply car settings to prefab, fix can't-flip
+- [REMIND: car flip](resume-car-prefab-and-flip.md) — at session start, even if the user talks about something else: fix the car that can't flip (prefab update done)
 
 - [Occlusion follow-up](resume-occlusion-check.md) — hidden ball/car outline done and tested; waiting for the user's own check
 

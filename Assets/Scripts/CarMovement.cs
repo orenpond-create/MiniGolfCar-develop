@@ -28,6 +28,8 @@ public class CarMovement : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float airSteerMultiplier = 1f;   // 0 = no steering in the air, 1 = full (today's behavior)
     [SerializeField] bool allowAirAcceleration = false;              // false = momentum only (today's behavior)
     [SerializeField] float airborneGraceTime = 0.1f;                 // off the ground this long before it counts as "in the air"
+    [Tooltip("Extra downward acceleration (m/s²) added while the ground rays find nothing, on top of normal gravity. Was hard-coded 10.")]
+    [SerializeField] float extraAirGravity = 10f;
     [Header("Stuck / Recovery")]
     [SerializeField] CarMovementSpeed recoverySpeed;        // slow accel + low max used right after getting unstuck
     [SerializeField] float stuckSpeedThreshold = 0.5f;      // forward speed below this counts as "not moving"
@@ -65,6 +67,7 @@ public class CarMovement : MonoBehaviour
     CarMovementSpeed activeSpeed;   // profile currently driving with: movementSpeed normally, or an override
     float overrideTimer;            // seconds left on a timed override; Infinity = indefinite until cleared
     [SerializeField] TMPro.TextMeshProUGUI messageLabel;
+    bool blockInputUntilRelease;    // set when the car appears from a mouse click, so that click doesn't also steer
     #endregion
 
     #region Enums
@@ -120,7 +123,7 @@ public class CarMovement : MonoBehaviour
         }
 
         if (!onGround)
-            myRigidBody.AddForce(10f * Vector3.down, ForceMode.Acceleration);
+            myRigidBody.AddForce(extraAirGravity * Vector3.down, ForceMode.Acceleration);
 
         ApplyRotation();
     }
@@ -139,6 +142,19 @@ public class CarMovement : MonoBehaviour
         bool left = Input.GetMouseButton(0);
         bool right = Input.GetMouseButton(1);
 
+        // Ignore the buttons until they have all been released once (e.g. the click that turned the ball into the car)
+        if (blockInputUntilRelease)
+        {
+            if (left || right)
+            {
+                isStoping = false;
+                rotateDirection = 0f;
+                status = Status.Driving;
+                return;
+            }
+            blockInputUntilRelease = false;
+        }
+
         if (left && right)
         {
             isStoping = true;
@@ -153,6 +169,30 @@ public class CarMovement : MonoBehaviour
             if (right) rotateDirection = 1f;    // turn right
             status = Status.Driving;
         }
+    }
+
+    // Ignore the mouse buttons until they have all been released once.
+    public void BlockInputUntilRelease()
+    {
+        blockInputUntilRelease = true;
+        isStoping = false;
+        rotateDirection = 0f;
+    }
+
+    // Clears per-drive state (stuck, recovery, airborne timer, speed override, input), e.g. when the
+    // car appears in place of the ball, so nothing carries over from the last time it was driven.
+    public void ResetState()
+    {
+        isStuck = false;
+        stuckTimer = 0f;
+        recoveryTimer = 0f;
+        recoveryBlend = 1f;
+        timeOffGround = 0f;
+        isAirborne = false;
+        isStoping = false;
+        rotateDirection = 0f;
+        status = Status.Driving;
+        ClearSpeedOverride();
     }
 
     // Temporarily drive with a different speed profile (e.g. a turbo pad or speed zone).

@@ -26,7 +26,32 @@ public class Ball : Player
     Camera myMainCamera;
     #endregion
 
+    #region Properties
+    // Used by PlayerPiece (ball <-> car switching)
+    public bool AllowShotWhileMoving { get { return allowShotWhileMoving; } set { allowShotWhileMoving = value; } }
+    public bool IsAtRest { get { return stillTimer >= stoppedTime; } }   // slower than the stopped speed for the stopped time
+    public bool IsAiming { get { return selected; } }
+    public Vector3 Center { get { return GetBallCenter(); } }
+    public float Radius { get { return GetBallRadius(); } }
+    public Rigidbody Body { get { return myRigidBody; } }
+    #endregion
+
     #region Methods
+    void OnEnable()
+    {
+        stillTimer = 0f;
+    }
+
+    void OnDisable()
+    {
+        // Turned into the car (or disabled) in the middle of aiming: drop the aim and hide the arrow
+        if (selected)
+        {
+            selected = false;
+            DeActivateArrow();
+        }
+    }
+
     private void Awake()
     {
         myRigidBody = GetComponentInChildren<Rigidbody>();
@@ -113,7 +138,7 @@ public class Ball : Player
 
     void DeActivateArrow()
     {
-        if (GameSettings.Instance.UIArrow != null)
+        if (GameSettings.Instance != null && GameSettings.Instance.UIArrow != null)
         {
             GameSettings.Instance.UIArrow.gameObject.SetActive(false);
         }

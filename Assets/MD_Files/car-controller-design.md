@@ -26,4 +26,14 @@ The active car controller is `Assets/Scripts/CarMovement.cs` + `CarMovementSpeed
 
 **Open ideas (not approved/done):** extra gravity only when truly airborne or lower; stuck-state timeout; step assist (forward rays + lift); low friction may let the car slide back on slopes while braking; car is scaled 0.5 in the test scene.
 
+**MiniCar (2026-12-03): `Assets/Prefabs/FromHammer/Car/MiniCar.prefab`, a variant of Hummer.**
+- Size: scale 0.007427, 1.2 × ball diameter, about 5.1 cm; k = 0.01485 versus the TestScene4 car. Player layer, SmallObjectPhysics (contactOffset 0.0005), Continuous Dynamic, Interpolate, MiniCarXRay.mat (bias 0.01).
+- Scaled values: maxSpeed 0.0883 (0.297 m/s), CoM y -0.0104, ground rays 0.00668, stuck 0.0074, extraAirGravity 0.149 (new field, default 10), stopingPower 0.074. Acceleration 529,558 (2.65 m/s²) = scaled net + measured friction.
+- New CarMovement API: `ResetState()`, `BlockInputUntilRelease()`, `extraAirGravity`.
+
+**Physics facts measured 2026-12-03:**
+1. `Rigidbody.centerOfMass` is in world metres, NOT scaled by the transform. So the TestScene4 car (scale 0.5, about 1 m tall) has its CoM 0.7 m below its wheels, which works like a keel. That's the likely reason it "can't flip".
+2. WheelSlide (0.1, Minimum) on the Green floor (0.4, Average) behaved like friction ≈ 0.24 (the average), not 0.1. Coasting decel is about 2.35 m/s²; cause not confirmed.
+3. Gravity and friction don't scale with size. At scaled speed the mini car can't climb a 4.5 mm pipe (needs √(2gh) ≈ 0.3 m/s) or any slope ≥ 10° (1.7 m/s² vs 0.3 net drive). Froude scaling (v ∝ √size) fixes climbing, but the turn rate would need about 8× for the same turning radius in car lengths.
+
 Related: [[test-course]], [[unity-mcp-notes]], [[hummer-jump-issue]], [[minicargolf-game-design]].
